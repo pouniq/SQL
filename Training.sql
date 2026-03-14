@@ -194,12 +194,64 @@ WHERE first_name != TRIM(first_name);
 
 ## replace
 # replace a chracter with a new one
+SELECT  '123-456-789' AS Phone,
+REPLACE('123-456-789' , '-' , '') AS Clean_Phone;
+
+SELECT  'report.txt' AS report,
+REPLACE('report.txt' , '.txt' , '.csv') AS Changed_file;
 
 
 
 # Calculation
-# String Extraction
+## LENGTH: how many characters you have , you will get always a number
 
+
+SELECT 
+	first_name ,
+    LENGTH(first_name) AS count_firstname
+FROM customers;
+
+
+# String Extraction
+## LEFT : LEFT(value , how many numbers you want to extract?)
+
+SELECT 
+	first_name , 
+    LEFT(first_name , 2) AS extracted_name
+FROM customers;
+
+## RIGHT : 
+
+SELECT 
+	first_name , 
+    RIGHT(first_name , 2) AS extracted_name
+FROM customers;
+
+## Substring :
+# we want to extract part of the string
+# SUBSTRING(value , start , length)
+
+SELECT 
+	first_name ,
+    SUBSTRING(TRIM(first_name) , 2 , LENGTH(first_name) ) AS Sub_string
+FROM customers;
+
+
+
+-- Number Functions
+# ROUND : 
+SELECT 
+	3.516 , 
+    ROUND(3.516 , 2) AS round2_number,
+    ROUND(3.516 , 1) AS round1_number,
+    ROUND(3.516 , 0) AS round0_number;
+
+# ABS: absolute the number
+SELECT -10 ,
+	ABS(-10)
+
+
+ 
  
 
 
