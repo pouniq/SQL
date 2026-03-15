@@ -248,11 +248,205 @@ SELECT
 
 # ABS: absolute the number
 SELECT -10 ,
-	ABS(-10)
+	ABS(-10);
 
 
  
  
+USE salesdb;
+-- Date and Time in SQL
+# DATE: YEAR - MONTH - DAY
+# TIME: HOUR - Minutes - SECONDS
+# TIMESTAMP 
+## 1) part extraction 
+### we have 7 different functions
+-- DAY , MONTH , YEAR they will return the said thing from the date
+SELECT
+	orderid, 
+    creationtime,
+    MONTH(creationtime) AS MonthOfDate,
+	YEAR(creationtime) AS YearOfDate,
+	DAY(creationtime) AS DayOfDate
+FROM orders;
+
+-- DATEPART(part , date): return specific part of the date as a number
+
+SELECT
+	orderid, 
+    creationtime,
+   /* 
+	DATEPART(YEAR , creationtime), 
+	DATEPART(MONTH , creationtime),
+	DATEPART(DAY , creationtime)
+	this function is in SQL Server (microsoft) 
+	do not work in MySQL this function will return 
+    the same values as the function below
+	so do not worry about that 
+    ## most importantly idk about the quarter, ##
+    ## weeks values that get into DATEPART ##
+    ## so when im getting connected i will ##
+    ## find out about that how those thing work. ##
+    */ 
+    MONTH(creationtime) AS MonthOfDate,
+	YEAR(creationtime) AS YearOfDate,
+	DAY(creationtime) AS DayOfDate
+FROM orders;
+
+
+-- DATENAME(part , date): return name of the date e.g 1 --> january 
+## do not work on MySQL
+## they are a string values but DATEPART is an integer
+## Human readibility 
+
+
+
+-- DATETRUNC(part , date): 
+# yeah sure this one do not excist too
+## this one gonna reset the level you want to reset turned it to 00
+## 45 video in the udemy Course if you got confused
+## that is GOOD function find out about this 
+
+-- EOMONTH: end of the month
+
+SELECT
+	orderid, 
+    creationtime,
+    MONTH(creationtime) AS MonthOfDate,
+	YEAR(creationtime) AS YearOfDate,
+	DAY(creationtime) AS DayOfDate
+FROM orders;
+
+
+
+-- How many Orders were placed each year?
+
+SELECT
+	YEAR(orderdate),
+    COUNT(*) AS NumberOfOrders
+FROM orders
+GROUP BY YEAR(orderdate);
+
+
+
+-- How many Orders were placed each MONTH?
+
+SELECT 
+	MONTH(orderdate) ,
+    COUNT(*) 
+FROM orders
+GROUP BY MONTH(orderdate);
+
+
+-- How many Orders were placed each MONTH of february ?
+
+SELECT 
+	*
+FROM orders
+WHERE MONTH(orderdate) = 2;
+
+
+
+## 2) Format 
+/* what Format in datetime mean?
+DATE TIME format is something like this 
+and they are case sensitive
+YYYY - MM - dd , HH:mm:ss
+*/
+
+/* what formatting means ?
+when we are talk about formatting
+we actually talking about how the
+data would look like?
+
+so there is two methods
+2.1: format: we can use different combination 
+of MMM YY and so on and get another look at our data
+
+2.2: convert: int this case we are gonna put some 
+style number that can change the number that we are
+dealing with
+
+FORMAT(value ,format , [,culture])
+
+
+*/
+
+## format VIDEO number 50
+SELECT
+	orderID,
+    creationtime,
+    FORMAT(creationtime , 'MM-dd-yyyy') AS mm # here it seperated the values 3 by 3 like the old times
+    # idk why it doesn't work here it doesn't change the format
+FROM orders; 
+
+
+## convert(data_type , value , [,style]) , video 51
+## convert(int , '124')
+
+SELECT 
+	-- CONVERT( INT , '123') AS StringToInteger,
+--     CONVERT( DATE , '2025-09-21') AS [StringToInteger]
+    CONVERT( DATE , creationtime) AS [StringToInteger]
+FROM orders;
+
+
+
+/* what casting mean?
+when we change the data type to one another
+in format case we just make the date look
+some other way but not in casting.
+
+"123" -- as number --> 123
+date --> string and so on 
+
+CAST() */
+
+
+-- CAST(value AS data_type) video 52
+-- you should find the corresponding keywords in Mysql
+SELECT
+	CAST('2025-09-23' AS date ) AS StringToDate,
+    CAST(1234 AS CHAR ) AS IntegerToCharacter;
+    
+    
+
+## 3) Calculations(add , diff) 
+
+/*-- 3.1 DATEADD not supported
+DATEADD(part , interval , date)
+it just add the numbers to your date meaning
+when you add 3 to year if we have 2025 it get to 
+2028 , and you can subtract dates by eachother too
+*/
+
+/*-- 3.2 DATEDIFF video 54
+DATEDIFF(part , start_date , end_date)
+it subtract dates by eachother
+e.g. when you want to find out about the days that
+it took the order was submitted and the day of the 
+shipment
+*/
+
+SELECT 
+	orderdate ,
+    shipdate ,
+    DATEDIFF(shipdate , orderdate) AS latency
+FROM orders;
+
+## 4) Validation
+# do not excist
+-- ISDATE()
+
+SELECT 
+    DATE(orderdate)
+FROM orders;
+
+
+
+
+
+
+
 
 
 
