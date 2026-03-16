@@ -443,6 +443,149 @@ FROM orders;
 
 
 
+-- NULLS
+/*
+NULL means NOTHING.
+not zero , not empty string
+*/
+# Replace values
+-- 1. ISNULL() but in mySQL is IFNULL()
+	-- ISNULL(value , replacement_value)
+    -- only two values
+    -- you can put a Column in replacement_value too.
+    
+-- 2. COALESCE() USAULLY people stick with this one
+    -- LIST of many values you can have backup for each replacement
+    -- Unlimeted 
+    -- e.g. COALESCE(value_1 , value_2 , 'unkown')
+
+## USE CASES: 
+-- 1.Null handling before data aggregation
+
+SELECT 
+	customerid,
+	IFNULL(score , 0),
+	score,
+    AVG(score) OVER () AvgScore, # that is window
+    AVG(COALESCE(score, 0)) OVER () AvgScore_clean
+FROM salesdb.customers;
+
+
+-- 2. Handle Nulls before Math operations
+# NULL + 5 = NULL , NULL + 'B' = NULL
+
+SELECT 
+--     COALESCE(firstname , ''),
+--     COALESCE(lastname , ''),
+	concat(COALESCE(firstname , '') ," ", COALESCE(lastname , '')) AS FullName,
+    COALESCE(score, 0)+ 10 AS scorePlus10
+FROM salesdb.customers;
+
+
+-- 3. Handle Nulls before doing joins
+# when we have NULLS in 
+# our key values when trying to join 
+# our tables together, if you dont you will lose records
+
+
+-- 4. Handle Nulls Sorting the Data
+/*
+- NUll gonna be at the lowest when soring the value 
+when you use ASCENDING 
+
+- NUll gonna be at the Lowest when soring the value 
+when you use DESC
+video 62
+*/
+
+SELECT 
+	customerid,
+	score ,
+    CASE WHEN score IS NULL THEN 1 ELSE 0 END AS flag
+FROM salesdb.customers
+ORDER BY flag ASC ;
+
+
+-- 3. NULLIF()
+/* what that gonna do?
+it gonna compare two values and 
+if they are Equal that gonna return NULL
+First value if they are not equal
+
+NULLIF(value_1 , value_2)
+*/
+
+# 1. usecase: preventing from dividing ZERO
+# but MySQL handle this by itself it was a problem in 
+# SQL sever
+SELECT 
+	orderid
+	sales,
+    quantity,
+    sales / quantity AS Price
+FROM salesdb.orders;
+
+
+
+# Boolean
+-- IS NULL 
+-- IS NOT NULL
+# return TRUE when is null and vice versa
+
+SELECT 
+	shipaddress IS NULL,
+    shipaddress IS NOT NULL
+FROM salesdb.orders;
+
+# usecase 
+# 1. Searching for missing information
+SELECT 
+	*
+FROM salesdb.customers
+WHERE score IS NULL;
+
+SELECT 
+	*
+FROM salesdb.customers
+WHERE score IS NOT NULL;
+
+
+# 2. fint the not similar (not matching) rows
+# Left Anti joins
+-- list all detail about the customers that did not placed any order
+SELECT 
+	c.*,
+    o.orderid
+FROM salesdb.customers AS c
+LEFT JOIN salesdb.orders AS o
+ON c.customerid = o.customerid
+WHERE o.customerid IS NULL;
+
+/*
+DIFFERENCES BETWEEN
+nulls: NOTHING , empty string: zero characters , Blank space
+the way to find them out is to get the length of your data
+**video 66**
+*/
+
+/*
+-- DATA policy
+1. only use: NULLs and empty strings but **avoid** blank spaces (they are EVIL)
+TRIM function can do that for you
+
+2. only use: NULLs but **avoid** blank spaces (they are EVIL) and empty strings
+	video 66 4 minute
+3. only use: Unkowns and fuck everything else
+    you can use COALESCE
+    
+if you want to do some work on the data use NULLs and if you are
+gonna present the data use the keyword Unknown to showcase
+some readibilty
+*/
+
+
+
+
 
 
 
