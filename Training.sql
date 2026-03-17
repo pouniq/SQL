@@ -584,6 +584,154 @@ some readibilty
 */
 
 
+/*
+CASE STATEMENT: 
+	it go through the condtions and the first one that
+    is met with the condition then it show the corresponding
+    result.
+    
+(it is like IF)
+
+CASE 
+	WHEN (condition1) THEN result1
+	WHEN (condition2) THEN result2
+    ...
+    ELSE result
+END
+*/
+
+/* USE CASES
+1) most important usecase for CASE STATEMENTS is to do 
+Data transformation 
+- Categorize the data
+
+2) MAPPING: transform the values from one form to another
+
+3) Handling NuLLs
+handle nulls using case
+
+4) Conditional Aggregation
+target analysis on specific subset of the dataset
+
+
+*/
+
+
+SELECT 
+	category ,
+	SUM(sales) AS totalSales
+FROM(
+	SELECT 
+		orderid , 
+		sales , 
+		CASE 
+			WHEN sales > 50 THEN 'HIGH'
+			WHEN sales BETWEEN 20 AND 50 THEN 'MEDIUM'
+			WHEN sales < 20 THEN 'LOW'
+		END AS category 
+	FROM salesdb.orders
+) AS t
+GROUP BY category
+ORDER BY totalSales DESC;
+
+
+# CASE RULES
+-- Data types of the result must match to eachother
+-- you can use case statements everyWhere
+
+
+
+-- USE case number 2 here
+
+SELECT 
+	employeeid ,
+	gender,
+    CASE
+		WHEN gender = 'M' THEN 'MALE'
+        WHEN gender = 'F' THEN 'FEMALE'
+        ELSE 'Not Available'
+    END AS fullGender
+FROM salesdb.employees;
+
+
+SELECT 
+	customerid,
+    country,
+    CASE
+		WHEN LOWER(country) = 'germany' THEN 'DE'
+        WHEN LOWER(country) = 'USA' THEN 'US'
+        ELSE 'N/A'
+    END AS AbCountry
+FROM salesdb.customers;
+
+SELECT DISTINCT 
+	country
+FROM salesdb.customers;
+
+
+# QUICK FORM of CASE STATEMENTS
+/*
+CASE country
+
+	condtions
+END
+only one column 
+and equal operation
+
+<recommended that use full form of CASE statements
+*/
+
+
+
+SELECT 
+	customerid,
+    country,
+    CASE LOWER(country)
+		WHEN 'germany' THEN 'DE'
+        WHEN 'USA' THEN 'US'
+        ELSE 'N/A'
+    END AS AbCountry
+FROM salesdb.customers;
+
+SELECT DISTINCT 
+	country
+FROM salesdb.customers;
+
+
+-- usecase number three
+SELECT 
+	customerid,
+    lastname,
+    score,
+    
+	CASE
+		WHEN score IS NULL THEN 0
+        ELSE score
+    END AS cleanedScore,
+    
+    AVG(score) OVER() AS AvergeScore ,
+    
+    AVG(CASE
+			WHEN score IS NULL THEN 0
+			ELSE score
+		END) OVER() AS CleanedAvergeScore
+
+FROM salesdb.customers;
+
+
+
+-- USECASE number 4
+-- USE Indicator function
+SELECT 
+    customerid,
+    SUM(CASE
+		WHEN sales > 30 THEN 1
+        ELSE 0
+    END) AS HIGHTotalOrders,
+    COUNT(*) AS TotalOrders
+FROM salesdb.orders
+GROUP BY customerid;
+
 
 
 
