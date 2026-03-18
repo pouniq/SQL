@@ -1,5 +1,12 @@
 /* 
-the 
+this the Training of SQL
+this SQL is based on SQL Server [microsoft]
+some code do not work with MySQL so 
+you better be noticed
+
+
+thing that is not excist in MySQL
+- FULL JOIN
 */
 
 USE MyDatabase;
@@ -732,6 +739,293 @@ SELECT
 FROM salesdb.orders
 GROUP BY customerid;
 
+
+
+
+
+
+-- Data Combinations
+
+/* 1) set operators
+
+When we are talking about combining rows together we
+use "Set Operators"
+stacking tables like append
+
+1.1 Union
+1.2 Union ALL
+1.3 Except
+1.4 Intersect
+
+condition:
+** same columns **
+
+*/
+
+/* 2) joins
+
+We have LEFT and RIGHT parameters
+When we are talking about combining columns together we
+use "Joins"
+
+2.1 inner join
+2.2 full join
+2.3 left join
+2.4 right join
+
+condition:
+** key column **
+
+
+*/
+
+-- JOIN TYPES
+
+/* NO JOIN:
+getting all the data from the tables 
+and not combining them at all
+
+we have separate result
+*/
+
+SELECT *
+FROM salesdb.customers;
+
+SELECT *
+FROM salesdb.orders;
+
+/* INNER JOIN:
+return only the matching rows from the tables
+
+ONLY MATCHING
+
+// only common data //
+
+*/
+
+USE MyDatabase;
+-- get the customers that bought something
+SELECT 
+	customers.id,
+	customers.first_name,
+    orders.order_id,
+    orders.sales
+FROM customers
+INNER JOIN orders
+ON customers.id = orders.customer_id;
+
+
+-- you can set allias [AS] to shortend the name of tables 
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c
+INNER JOIN orders AS o
+ON c.id = o=.customer_id;
+
+
+
+/* LEFT JOIN:
+return all the rows from the LEFT [all rows] table 
+and the common rows from the right table
+
+// orders of the tables matter this time //
+
+
+*/
+
+
+-- get all customers when they bought something inculde the
+-- customers that did not bought something
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c
+LEFT JOIN orders AS o
+ON c.id = o.customer_id;
+
+
+
+/* RIGHT JOIN:
+
+oposite of LEFT JOIN
+
+
+*/
+
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c
+RIGHT JOIN orders AS o
+ON c.id = o.customer_id;
+
+-- they are the same
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM orders AS o
+LEFT JOIN customers AS c
+ON c.id = o.customer_id;
+
+/* FULL JOIN:
+
+EVERYTHING FROM BOTH TABLES
+
+*/
+
+-- i got ERROR when using FULL in MySQL
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM orders AS o
+FULL JOIN customers AS c
+ON c.id = o.customer_id;
+
+
+
+/* LEFT ANTI JOIN :
+
+just the left table w/o the matching data on the 
+right table
+
+*/
+
+-- the customers that did not placed any orders
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c
+LEFT JOIN orders AS o
+ON c.id = o.customer_id
+WHERE o.customer_id IS NULL;
+
+
+
+/* RIGHT ANTI JOIN :
+
+the same but opposite of 
+the last one
+
+*/
+
+-- invalid customers
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c
+RIGHT JOIN orders AS o
+ON c.id = o.customer_id
+WHERE c.id IS NULL;
+
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM orders AS o
+LEFT JOIN customers AS c 
+ON c.id = o.customer_id
+WHERE c.id IS NULL;
+
+
+/* FULL ANTI JOIN :
+
+do not match in any table
+only unmatching data
+
+first step is to join them
+second step is to codition them
+with WHERE IS NULL
+*/
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM orders AS o
+FULL JOIN customers AS c 
+ON c.id = o.customer_id
+WHERE c.id IS NULL 
+OR
+WHERE o.customer_id IS NULL;
+
+
+
+SELECT 
+	c.id,
+	c.first_name,
+    o.order_id,
+    o.sales
+FROM customers AS c 
+LEFT JOIN orders AS o
+ON c.id = o.customer_id
+WHERE o.customer_id IS NOT NULL;
+
+
+/* CROSS JOIN [cartesian join]:
+
+we get all combinations between two tables
+
+WE DO NOT CARE ABOUT MATCHING KEYS 
+
+you can see all the combinations that is there
+*/
+
+SELECT *
+FROM customers
+CROSS JOIN orders;
+
+
+
+/* HOW CAN WE CHOOSE ?
+
+i screenshoted the decision tree in obsidian/ML/SQL
+
+*/
+
+/* MULTIPLE TABLE JOINS
+
+
+*/
+
+SELECT 
+	o.orderid AS orderid,
+    c.firstname AS customerName,
+    p.product AS productName,
+    o.sales AS sales,
+    p.price As productPrice,
+    e.firstname AS employeeName
+FROM salesdb.orders As o
+
+LEFT JOIN salesdb.customers AS c
+ON o.customerid = c.customerid
+
+LEFT JOIN salesdb.employees AS e
+ON o.salespersonid = e.employeeid
+
+LEFT JOIN salesdb.products AS p
+ON o.productid = p.productid ;
 
 
 
