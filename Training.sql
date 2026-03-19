@@ -1029,6 +1029,191 @@ ON o.productid = p.productid ;
 
 
 
+-- SET OPERATORS
+/*
+
+SYNTAX:
+
+UNION
+UNION ALL
+EXCEPT
+INTERCEPT
+
+to different queries and 
+put a set operator between them.
+
+/// BEST PRACTICES ///
+- DO NOT USE * when you're combining tables together.
+- SOURCE THE TABLE THAT YOU ARE GETTING THE ROWS FROM.
+
+
+# rule 1:
+- You can use set operations between all SQL clauses
+but only once ORDER BY by the end of the sql code.
+
+# rule 2:
+- number of columns should be same from the two tables.
+
+# rule 3:
+- the datatypes should match to eachother and be compatible.
+
+# rule 4:
+- the order of the columns in each query must be the same.
+
+# rule 5:
+- the first query name Alias will make it to the output
+
+# rule 6:
+- CORRECT COLUMNS: not having a ERROR in SQL
+ doesn't mean you are showing correct output
+
+*/
+
+
+SELECT
+	firstname AS name,
+    lastname AS last
+FROM salesdb.customers
+
+UNION
+
+SELECT
+	firstname AS bjfbkfbj ,
+    lastname AS vfdjbdo
+FROM salesdb.employees;
+
+
+
+SELECT
+	firstname,
+    lastname 
+FROM salesdb.customers
+
+UNION
+
+SELECT
+lastname ,
+	firstname 
+    
+FROM salesdb.employees;
+
+
+-- UNION: returns all distinct values from the table.
+-- it will remove the duplicates.
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.customers
+
+UNION 
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.employees;
+
+-- UNION ALL: return all rows from the queries
+-- will not drop duplicates (the only set operator that do not remove duplicates)
+-- better performance (if you know you don't have duplicates) , when you want to check if there is a duplicate.
+
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.customers
+
+UNION ALL
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.employees;
+
+
+-- EXCEPT: returns unique values from 
+-- first table that are not in second table
+-- the people who are not employees
+
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.customers
+
+EXCEPT
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.employees;
+
+
+
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.employees
+
+EXCEPT
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.customers;
+
+
+
+
+-- INTERSECT: return values that are both in the query.
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.employees
+
+INTERSECT 
+
+SELECT 
+	firstname , 
+    lastname
+FROM salesdb.customers;
+
+
+/* USE cases video 93
+
+1)	combining similar tables together
+	and getting away with one query instead of 
+	multiple queries
+
+2) 
+
+
+*/
+
+SELECT 
+	'ORDERS' AS SourceTable,
+	orderdate , 
+	sales
+FROM salesdb.orders
+UNION
+SELECT 
+'ORDERSArchive' AS SourceTable,
+	orderdate ,
+    sales
+FROM salesdb.orders_archive
+ORDER BY orderdate;
+
+
+
+
+
+
+
+    
+
+
+
 
 
 
