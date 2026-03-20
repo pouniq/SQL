@@ -1206,6 +1206,223 @@ ORDER BY orderdate;
 
 
 
+/* WINDOWS
+Data aggregation:
+you gonna compress multiple rows to get to one numbers
+ADVANCED 
+
+aggregate functions: (is in both Group by and in window function)
+- COUNT
+- SUM
+- Average (avg)
+- MAX
+- MIN
+
+Rank functions:
+- row_number
+- 
+
+Value functions:
+
+*/
+
+
+SELECT
+    Country,
+	COUNT(*) AS countOrders,
+	SUM(sales) AS totalSum, 
+    AVG(sales) AS avgSales,
+    MAX(sales) AS highestSales,
+    MIN(sales) AS lowestSales
+FROM salesdb.orders AS o
+LEFT join salesdb.customers AS c
+ON o.customerid = c.customerid
+GROUP BY country ;
+
+
+
+SELECT *
+FROM salesdb.customers;
+
+SELECT *
+FROM salesdb.orders;
+
+
+SELECT 
+	country,
+	COUNT(*) AS Customers,
+    AVG(score) AS avgScore,
+    MAX(score) AS MaxScore,
+    MIN(score) AS MinScore,
+    SUM(score) AS sumScore
+FROM salesdb.customers
+GROUP BY country;
+
+
+-- WINDOW FUNCTIONS
+/*
+the number of rows is dependent on 
+the category of the 'products'.
+can change the granularity of the output
+
+but in the case of window function the
+e.g. sum will be appear in the in each 
+rows with the products == 'cap'
+keep the details of the tables
+
+// row level calculations //
+*/
+
+
+-- find the total sales across all orders
+SELECT 
+SUM(sales) AS TotalSales
+FROM salesdb.orders;
+
+-- find the total sales across all orders for each products
+SELECT 
+	p.product,
+	o.SUM(sales)
+FROM salesdb.orders AS o
+LEFT JOIN salesdb.products AS p
+ON p.productid = o.productid;
+
+
+
+SELECT 
+	productid,
+    SUM(sales) AS TotalSales
+FROM salesdb.orders
+GROUP BY productid;
+
+
+
+SELECT 
+	productid,
+    SUM(sales) AS TotalSales
+FROM salesdb.orders
+GROUP BY productid;
+
+
+
+SELECT 
+	orderid,
+    orderdate,
+	productid,
+    SUM(sales) OVER( PARTITION BY productid) AS TotalSales 
+FROM salesdb.orders;
+
+
+
+/* Window function:
+inside the over clause we have
+PARTITION BY: very similar to the GROUP BY, how to divide the data
+ORDER BY
+FRAME
+
+*/
+
+
+
+SELECT 
+	orderid,
+    orderdate,
+    SUM(sales) OVER (PARTITION BY MONTH(orderdate))
+FROM salesdb.orders;
+
+
+SELECT 
+	orderid,
+    orderdate,
+    SUM(sales) OVER (PARTITION BY productid) AS SalesByProduct
+FROM salesdb.orders
+ORDER BY productid DESC;
+
+
+SELECT 
+	orderid,
+    orderdate,
+    SUM(sales) OVER () AS TotalSales,
+    SUM(sales) OVER (PARTITION BY productid) AS SalesByProduct
+FROM salesdb.orders
+ORDER BY productid DESC;
+
+
+SELECT 
+	orderid,
+    orderdate,
+    orderstatus,
+    SUM(sales) OVER () AS TotalSales,
+    SUM(sales) OVER (PARTITION BY productid) AS SalesByProduct,
+    SUM(sales) OVER (PARTITION BY productid, orderstatus ) AS SalesByProductAndStatus -- spliting the data with two dimenstion
+FROM salesdb.orders
+ORDER BY productid DESC;
+
+
+
+
+SELECT 
+	orderid,
+    orderdate,
+    orderstatus,
+    SUM(sales) OVER () AS TotalSales,
+    SUM(sales) OVER (PARTITION BY productid) AS SalesByProduct,
+    SUM(sales) OVER (PARTITION BY productid, orderstatus ) AS SalesByProductAndStatus -- spliting the data with two dimenstion
+FROM salesdb.orders;
+
+
+-- Order by in OVER window: is gonna sort data in the window
+-- and it is required in the rank and value Functions
+-- and optional in aggregating function
+
+SELECT
+	orderid,
+    orderdate,
+    sales,
+	RANK() OVER (ORDER BY sales DESC ) AS RankSales
+FROM salesdb.orders;
+
+
+-- WINDOW FRAME clause: ROWS UNBOUNDED PRECEDING 
+/*
+
+it is something like CDF
+- comulative density function
+
+FRAME TYPES :
+- ROWS
+- RANGE
+
+-----
+
+BOUNDARY:
+lower
+- CURRENT ROW
+- N PRECEDING
+- UNBOUNDED PRECEDING
+
+-----
+
+BOUNDARY:
+higher
+
+- CURRENT ROW
+- N FOLLOWING
+- UNBOUNDED FOLLOWING
+
+
+
+WINDOWS function can be used only in SELECT and ORDER BY clauses
+
+*/
+
+
+
+
+
+
+
+
 
 
 
