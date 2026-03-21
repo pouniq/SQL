@@ -1659,8 +1659,41 @@ historical analysis
 analysis over-time
 
 the difference between these two are the FRAME clause that they use.
-
+video number 109
+it is like moving average in Time Series.
 */
+USE salesdb;
+
+
+SELECT 
+	orderid,
+    orderdate,
+    productid,
+    sales,
+-- 	AVG(sales) OVER (PARTITION BY productid ORDER BY BETWEEN 2 PRECEDING AND CURRENT ROW )
+	AVG(sales) OVER (PARTITION BY productid) AS AvgByProduct,
+    AVG(sales) OVER (PARTITION BY productid ORDER BY orderdate ASC) AS MovingAvg
+FROM orders;
+
+
+
+SELECT 
+	orderid,
+    orderdate,
+    productid,
+    sales,
+-- 	AVG(sales) OVER (PARTITION BY productid ORDER BY BETWEEN 2 PRECEDING AND CURRENT ROW )
+	AVG(sales) OVER (PARTITION BY productid) AS AvgByProduct,
+    AVG(sales) OVER (PARTITION BY productid ORDER BY orderdate ASC) AS MovingAvg,
+     AVG(sales) OVER (PARTITION BY productid ORDER BY orderdate ASC ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS RollingAvg
+FROM orders;
+
+-- OVERALL TOTAL
+-- TOTAL PER GROUP
+-- RUNNING TOTAL
+-- ROLLING TOTAL
+
+
 
 
 
