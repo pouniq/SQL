@@ -1410,38 +1410,257 @@ higher
 - N FOLLOWING
 - UNBOUNDED FOLLOWING
 
+-----
+
+RULES:
+#1: you can use window function ONLY in SELECT and ORDER BY clauses.
+	/ we can NOT use the window to filter our data
+	like in WHERE and GROUP BY.
+
+#2: you can not nest the window function. meaning
+	using a window function inside another window function
+#3: window function gonna be excuted AFTER SQL run the WHRERE clause.
+#4: [most interesting] the expression that you use inside the OVER 
+Should be the part of the group by and meaning it should be selected.
+first build the group by and then use window function that you grouped 
+previously.
 
 
-WINDOWS function can be used only in SELECT and ORDER BY clauses
+WINDOWS function can be used only in SELECT and ORDER BY clauses.
+Window fucntions are more dynamic
+if you have simple tasks use Group by
+
 
 */
 
 
 
+SELECT 	
+	customerid , 
+    SUM(sales) AS TotalSales,
+    RANK() OVER (ORDER BY SUM(sales) DESC) AS RankCustomers
+    -- rank function is always required by ORDER BY parameter.
+FROM salesdb.orders
+
+GROUP BY customerid;
 
 
 
 
+-- WINDOW AGGREGATE FUNCTION.
+-- 	window COUNT. DO NOT CARE ABOUT THE NULLs, we just count rows if you put * or 1 [the 1 is the same as *] in the COUNT function
+-- if you specifiy a column it will only return non-NULLs from that column. COUNT(column) 
+-- it can allows all datatypes because it count rows.
+SELECT 
+	productid,
+	COUNT(*) OVER (PARTITION BY productid) AS PrCounted
+FROM salesdb.orders;
 
 
+SELECT 
+	productid,
+	COUNT(sales) OVER (PARTITION BY productid) AS PrCounted
+FROM salesdb.orders;
 
 
+-- find the total number of orders
+-- OVERALL ANALYSIS, finding the BIG numbers
+SELECT
+	COUNT(*) AS TotalOrders
+FROM salesdb.orders;
+
+
+-- more details
+SELECT
+	orderid,
+    orderdate,
+	COUNT(*) OVER () AS TotalOrders
+FROM salesdb.orders;
+
+-- find the total number of orders for each customer
+-- GROUPED ANALYSIS
+SELECT 
+	customerid,
+	COUNT(*) OVER (PARTITION BY customerid) AS OrdersByCustomers
+FROM salesdb.orders;
+
+-- find the total number of orders + add all customers details.
+
+SELECT
+	c.customerid,
+    c.firstname,
+    c.lastname,
+    c.country,
+    c.score,
+    COUNT(*) OVER () AS TotalOrders
+FROM salesdb.orders AS o
+JOIN salesdb.customers AS c
+ON o.customerid = c.customerid;
 
     
+SELECT *
+FROM salesdb.customers;
+
+
+SELECT 
+	* ,
+    COUNT(*) OVER () totalcustomers
+FROM salesdb.customers;
+
+-- Data quality Check.
+SELECT 
+	* ,
+    COUNT(*) OVER () totalcustomers,
+    COUNT(score) OVER () totalscores
+FROM salesdb.customers; -- it did ignore the NULL
+
+
+-- Data quality ISSUE
+/*
+1- duplicates, check the data model.
+*/
+
+SELECT
+	orderid,
+    COUNT(*) OVER (PARTITION BY orderid ) checkPK -- it should all be 1.
+FROM salesdb.orders;
+
+
+
+SELECT * ,
+	COUNT(*) OVER (PARTITION BY orderid) AS checkPK -- we non-one in our column too
+    -- we have duplicates.
+FROM salesdb.orders_archive;
+
+
+
+-- only duplicates.
+SELECT *
+FROM (
+SELECT * ,
+	COUNT(*) OVER (PARTITION BY orderid) AS checkPK -- we non-one in our column too
+    -- we have duplicates.
+FROM salesdb.orders_archive
+)t WHERE checkPK > 1;
+
+
+/* SUM function
+-- COMPARISION ANALYSIS.
+-- Part to whole analysis
+*/
+
+SELECT 
+    orderid,
+    orderdate,
+    sales,
+    productid,
+	SUM(sales) OVER () AS TotalSales,
+    SUM(sales) OVER (PARTITION BY productid) AS TotalSalesByProduct
+FROM salesdb.orders;
+
+
+-- find the percentage contribution of each product to totalsales.
+
+SELECT 
+	customerid,
+    productid,
+    SUM(sales) OVER () AS TotalSales,
+    SUM(sales) OVER (PARTITION BY productid) AS TotalSalesByProduct,
+	SUM(sales) OVER (PARTITION BY productid) / SUM(sales) OVER () * 100 AS PercentageByProduct
+FROM salesdb.orders;
+
+
+/* AVG function
+be careful with the nulls 
+- group wise analysis
+*/
+USE salesdb;
+
+SELECT 
+	orderid,
+    orderdate,
+    sales,
+    AVG(sales) OVER () AS AvgSales,
+    AVG(sales) OVER (PARTITION BY productid) AS AvgPr
+FROM salesdb.orders;
+
+
+
+SELECT
+	customerid,
+    lastname,
+    score,
+    AVG(COALESCE(score, 0)) OVER ()  AS AvgScore
+FROM customers;
+
+-- WHERE sales >  AVG(COALESCE(sales, 0)) ; we cannot use WHERE WITH WINDOW FUNCTION 
+-- subqueries.
+SELECT * 
+FROM(
+	SELECT
+		customerid,
+		sales,
+		AVG(COALESCE(sales, 0)) OVER ()  AS Avgales
+	FROM orders
+)t WHERE sales > Avgales ;
+
+
+
+/* MIN/MAX function
+be careful with the nulls 
+- group wise analysis
+*/
+
+
+SELECT 
+	orderid,
+    orderdate,
+    sales,
+    MAX(sales) OVER () AS MAXsales,
+	MIN(sales) OVER () AS MINsales,
+	MAX(sales) OVER (PARTITION BY productid) AS MAXsalesByProduct,
+	MIN(sales) OVER (PARTITION BY productid) AS MINsalesByProduct
+FROM orders;
+
+-- show the employees with the highest salaries
+-- you cannot use WHERE with window function 
+-- the way you can aggregate is to use subqueries.
+SELECT 
+	*
+FROM(
+	SELECT 	
+		*,
+		MAX(salary) OVER () HighestSalary
+	FROM employees
+)t WHERE salary = HighestSalary;
 
 
 
 
+SELECT 
+	orderid,
+    orderdate,
+    sales,
+    MAX(sales) OVER () AS MAXsales,
+	MIN(sales) OVER () AS MINsales,
+	MAX(sales) OVER (PARTITION BY productid) AS MAXsalesByProduct,
+	MIN(sales) OVER (PARTITION BY productid) AS MINsalesByProduct,
+    sales - MIN(sales) OVER () devationFromMin,
+	MAX(sales) OVER() - sales devationFromMax
+FROM orders;
 
 
 
+/*
+RUNNING TOTAL: everything from begging to end
+ROLLING/SHIFTING TOTAL: specific time window
+historical analysis
 
+analysis over-time
 
+the difference between these two are the FRAME clause that they use.
 
-
-
-
-
+*/
 
 
 
