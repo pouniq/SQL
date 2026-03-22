@@ -1697,3 +1697,183 @@ FROM orders;
 
 
 
+/*
+RANK FUNCTIONS
+- integer-based ranking [Discrete]
+	- ROW_NUMBER()
+    - RANK()
+    - DENSE_RANK()
+    - NTILE ()
+- percentage-based ranking [continuous] (find top 20% products #Distribution Analysis)
+	- CUME_DIST()
+    - PERCENT_RANK()
+
+*/
+
+# ROW NUMBER:
+
+
+SELECT 
+	orderid,
+    orderdate,
+    sales,
+    ROW_NUMBER() OVER (ORDER BY sales DESC) AS SalesOrdered,
+    -- this function is more used than other ones.
+    RANK() OVER (ORDER BY sales DESC) AS SalesRankOrdered,
+    -- the difference between row_number and rank is that 
+    -- it will get the same rank when the numbers are equal.
+    -- it will skip some.
+    DENSE_RANK() OVER (ORDER BY sales DESC) AS SalesDENSE_RANKOrdered
+    -- the point of DENSE_RANK is that it will, leave the gaps between 
+    -- the ranks. and we have 1,2,2 if it was in RANK it would be 4 and in DENSE_RANK it will be 3
+    
+    
+FROM salesdb.orders;
+-- ROW_NUMBER USE CASES.
+# TOP N-ANAlYSIS
+SELECT *
+FROM (
+	SELECT 
+		orderid,
+		productid,
+		orderdate,
+		sales,
+		ROW_NUMBER() OVER (PARTITION BY productid ORDER BY sales DESC) AS RankedByProduct
+		
+	FROM salesdb.orders
+)t WHERE RankedByProduct = 1;
+
+
+# BOTTOM N-ANAlYSIS
+
+SELECT 
+	DISTINCT customerid,
+	SalesByCustomer
+FROM(
+	SELECT 
+		customerid,
+		sales,
+		SUM(sales) OVER(PARTITION BY customerid) AS SalesByCustomer
+		
+	FROM salesdb.orders
+)t ORDER BY SalesByCustomer ASC;
+
+-- or
+SELECT *
+FROM(
+	SELECT 
+		customerid,
+		SUM(sales) AS totalsales,
+		ROW_NUMBER() OVER (ORDER BY SUM(sales)) AS RankCustomers
+	FROM salesdb.orders
+	GROUP BY customerid
+)t WHERE RankCustomers <= 2;
+
+
+# PAGINATING 
+
+# ASSIGN UNIQUE IDs
+USE salesdb;
+
+SELECT 
+	* , 
+    ROW_NUMBER() OVER (ORDER BY orderid) AS ID
+
+FROM orders_archive;
+
+
+
+# DUPLICATES
+-- identify the duplicates and delete them
+SELECT * 
+FROM (
+	SELECT 
+		*,
+		ROW_NUMBER() OVER (PARTITION BY orderid ORDER BY creationtime DESC) AS rn
+		
+	FROM orders_archive
+)t WHERE rn = 1;
+
+
+
+
+# CUME_DIST
+# cumulative distribution
+
+# PERCENT RANK video number 121
+
+
+-- find the products that fall within the highest 40% of prices
+
+SELECT *,
+	CONCAT(DistRank,'%') AS DistRankPer
+FROM(
+	SELECT 
+		product,
+		price,
+		CUME_DIST() OVER (ORDER BY price) AS DistRank
+	FROM products
+)t WHERE DistRank <= 0.4;
+
+
+# NTILE : Buckets.
+/*
+bucketSize = numberOfRows / numberOfBuckets
+it will divide the data into equal size buckets.
+Larger bucket comes first
+*/
+
+SELECT 
+	orderid,
+    sales,
+    NTILE(3) OVER(ORDER BY sales DESC) AS threeBucket,
+    NTILE(2) OVER(ORDER BY sales DESC) AS threeBucket
+FROM orders;
+
+
+-- USE CASES:
+# Data Segmentation
+## data analytics
+-- Segment all orders into 3 categories
+-- High, medium , low
+
+SELECT *
+FROM orders;
+
+SELECT *,
+	CASE
+		WHEN Segmentation = 1 THEN 'high'
+		WHEN Segmentation = 2 THEN 'medium'
+		WHEN Segmentation = 3 THEN 'low'
+    END AS salesSegmentation
+FROM(
+	SELECT 
+		orderid,
+		sales,
+		NTILE(3) OVER(ORDER BY sales DESC) AS Segmentation
+	FROM orders
+)t ;
+
+
+# Load Balancing
+-- divide the orders into two groups to better export the data
+SELECT 
+	*,
+	NTILE(2) OVER(ORDER BY orderid) AS buckets
+FROM orders;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
