@@ -1865,7 +1865,152 @@ FROM orders;
 
 
 
+-- Value Window Function:
+/*
+YOU MUST USE ORDER BY FOR ALL OF THEM 
+(because it don't know, what is the next or the previous row)
+LAG:
+	get the last value.
+     access the previous row from the function.
+	
+LEAD:
+	get the next value.
+    access the next row from the function.
 
+FIRST_VALUE:
+	get the first month value
+    
+LAST_VALUE:
+	get the last month value
+    frame clause must be used.
+    
+-you can do time series analysis
+
+YoY: long term
+MoM: short term
+    
+*/
+
+-- MoM 
+USE salesdb;
+
+SELECT DISTINCT 
+	MonthOfYear,
+	SumByMonth,
+	LAG(SumByMonth) OVER (ORDER BY MonthOfYear) AS previous_sales
+FROM(
+SELECT 
+	orderdate,
+	sales,
+    MONTH(orderdate) AS MonthOfYear,
+    SUM(sales) OVER(PARTITION BY MONTH(orderdate)) AS SumByMonth
+
+FROM orders
+)t ;
+
+
+---- 
+
+SELECT *,
+	SumOfSales - previous_sales AS MoM_change,
+    CONCAT(ROUND((SumOfSales - previous_sales)/previous_sales * 100) , '%') AS per_change
+FROM(
+	SELECT 
+		 MONTH(orderdate) AS MonthOfYear,
+		 SUM(sales) AS SumOfSales,
+		LAG( SUM(sales)) OVER (ORDER BY MONTH(orderdate)) AS previous_sales
+	FROM orders
+	GROUP BY MONTH(orderdate)
+)t;
+
+
+-- Customer Retention Analysis
+SELECT
+	customerid,
+	AVG(DaysUntilNextOrder) AvgDays,
+    RANK() OVER(ORDER BY COALESCE(AVG(DaysUntilNextOrder) , 9999999)) AS RankAvg
+FROM(
+	SELECT 
+		customerid,
+		orderdate AS CurrentDate,
+		sales,
+		LEAD(orderdate ) OVER (PARTITION BY customerid ORDER BY orderdate) AS NextOrder,
+		ABS(DATEDIFF(orderdate , LEAD(orderdate ) OVER (PARTITION BY customerid ORDER BY orderdate))) AS DaysUntilNextOrder
+	FROM orders
+)t
+GROUP BY customerid;
+
+
+-- 
+
+SELECT *
+FROM orders;
+
+
+
+SELECT 
+	*,
+	AVG(day2ship) OVER(PARTITION BY MONTH(orderdate) )
+FROM(
+	SELECT 
+		customerid,
+		orderdate,
+		shipdate,
+		DATEDIFF(shipdate , orderdate) AS day2ship
+	FROM orders
+)t;
+
+
+
+SELECT
+	MONTH(orderdate) AS OrderDate,
+    AVG(DATEDIFF(shipdate , orderdate)) AS AvgDays
+FROM orders
+GROUP BY MONTH(orderdate);
+
+
+
+-- video 128 the last part is about time gap analysis.
+-- time gap analysis
+SELECT
+	orderid,
+    orderdate AS currentDate,
+    LAG(orderdate) OVER(ORDER BY orderdate) AS pre_date,
+    DATEDIFF(orderdate , LAG(orderdate) OVER(ORDER BY orderdate)) AS nr_date
+FROM orders;
+
+-- first and last value.
+/*
+the first value Frame works but for 
+last value we should customize our frame clause.
+*/
+
+-- find the highest and lowest sales for each product
+
+SELECT
+	DISTINCT productid,
+    sales,
+    FIRST_VALUE(sales) OVER (PARTITION BY productid ORDER BY sales ASC) AS lowestSale,
+	LAST_VALUE(sales) OVER (PARTITION BY productid ORDER BY sales ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING ) AS highestSale,
+    FIRST_VALUE(sales) OVER (PARTITION BY productid ORDER BY sales DESC) AS highestSale2,
+    MIN(sales) OVER (PARTITION BY productid) AS lowestSale2,
+	MAX(sales) OVER (PARTITION BY productid) AS highestSale3 
+FROM orders;
+
+
+
+-- find the difference between the current sales and the lowest sales
+SELECT
+	*, 
+	sales-lowestSale AS diff
+FROM(
+	SELECT
+		DISTINCT productid,
+		sales,
+		FIRST_VALUE(sales) OVER (PARTITION BY productid ORDER BY sales ASC) AS lowestSale,
+		LAST_VALUE(sales) OVER (PARTITION BY productid ORDER BY sales ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING ) AS highestSale
+	FROM orders
+)t;
 
 
 
