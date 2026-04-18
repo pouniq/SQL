@@ -2015,6 +2015,157 @@ FROM(
 
 
 
+# Subqueries
+/*
+it will break our complex code.
+we can use 
+- CTE
+- Subqueries
+
+
+*/
+
+-- the structure of the database.
+USE salesdb;
+SELECT 
+	DISTINCT 
+FROM INFORMATION_SCHEMA.COLUMNS;
+
+
+
+SELECT 
+	AVG(sales)
+FROM orders;
+
+SELECT 
+	*
+FROM(
+	SELECT 
+		productid,
+		price,
+		AVG(price) OVER ()  AS AvgPrice
+	FROM products
+) AS f
+WHERE f.price > f.AvgPrice;
+
+
+
+SELECT
+	*,
+	RANK () OVER (ORDER BY f.sales DESC) AS ranked
+FROM(
+	SELECT 
+		customerid,
+		SUM(sales) AS sales
+	FROM orders
+	GROUP BY customerid
+)AS f;
+
+
+
+SELECT
+	productid,
+    product,
+    price,
+	(SELECT COUNT(*) FROM orders) AS TotalOrders
+FROM products;
+
+
+
+SELECT 
+	c.*,
+    o.Totalorder
+FROM customers AS c
+LEFT JOIN (
+	SELECT 
+		customerid,
+		COUNT(*) AS TotalOrder
+	FROM orders AS o
+	GROUP BY customerid
+) AS o
+ON c.customerid = o.customerid;
+
+
+
+
+SELECT 
+	productid,
+    price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+
+
+
+SELECT *
+FROM orders
+WHERE customerid IN 
+	(SELECT customerid FROM customers WHERE country = 'Germany');
+
+SELECT 
+	customerid 
+FROM customers 
+WHERE country = 'Germany';
+
+
+SELECT *
+FROM orders
+WHERE customerid NOT IN 
+	(SELECT customerid FROM customers WHERE country = 'Germany');
+    
+
+SELECT 
+	employeeid,
+    firstname,
+    salary
+FROM employees
+WHERE gender = 'F'
+AND salary > ANY (SELECT salary FROM employees WHERE gender = 'M'); 
+
+    
+    
+SELECT 
+    salary
+FROM employees
+WHERE gender = 'M'; 
+
+
+SELECT
+	c.*,
+    (SELECT COUNT(*) FROM orders AS o WHERE o.customerid = c.customerid) AS TotalSales
+FROM customers AS c;
+
+SELECT COUNT(*) FROM orders;
+
+
+SELECT *
+FROM orders AS o
+WHERE EXISTS (
+		SELECT 1
+		FROM customers AS c
+		WHERE country = 'Germany'
+        AND c.customerid = o.customerid
+);
+
+
+
+
+SELECT *
+FROM orders AS o
+WHERE NOT EXISTS (
+		SELECT 1
+		FROM customers AS c
+		WHERE country = 'Germany'
+        AND c.customerid = o.customerid
+);
+
+
+
+
+
+
+
+
+
 
 
 
