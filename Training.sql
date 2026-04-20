@@ -2160,12 +2160,142 @@ WHERE NOT EXISTS (
 
 
 
+/*
+Common table Expression:
+are ways to orginize and sort you commands
+it is same as subqueries.
+
+
+
+SELECT *
+FROM orders;
+
+SELECT 
+	customerid,
+    LAST(orderdate) OVER (PARTITION BY customerid) AS LastOrderDate
+FROM orders;
+
+
+SELECT 
+	customerid,
+	MAX(orderdate) AS maxOrder
+FROM orders
+GROUP BY customerid
+
+*/
+
+-- find total sales per customer:
+USE salesdb;
+-- WITH sales AS (
+--     SELECT *
+--     FROM orders);
+
+
+WITH cte_TotalSales AS 
+(
+	SELECT 
+		customerid,
+		SUM(sales)AS totalSales
+	FROM orders
+	GROUP BY customerid
+)
+, cte_LastOrderDate As 
+( -- find the last order of each customer.
+	SELECT 
+		customerid,
+        MAX(orderdate) AS LastOrder
+	FROM orders
+    GROUP BY customerid
+)
+-- rank customers based on total sales per customers
+, cte_rankCustomers AS
+(
+	SELECT 
+		customerid,
+        RANK () OVER(ORDER BY totalSales DESC) AS customerRank
+    FROM cte_TotalSales 
+)
+-- Segment the customer based on their totalsales.
+, cte_segments AS
+(
+SELECT 
+	customerid,
+    CASE WHEN totalSales > 100 THEN 'High'
+		 WHEN totalSales > 50 THEN 'Medium'
+         ELSE 'Low'
+	END AS customerSegment
+FROM cte_TotalSales 
+)
+-- MAIN query
+SELECT 
+	c.customerid,
+	c.firstname,
+    c.lastname,
+    cts.totalSales,
+    ctl.LastOrder,
+    ctr.customerRank,
+    ctg.customerSegment
+    
+FROM customers AS c
+
+LEFT JOIN cte_TotalSales AS cts
+ON cts.customerid = c.customerid
+
+LEFT JOIN cte_LastOrderDate AS ctl
+ON ctl.customerid = c.customerid
+
+LEFT JOIN  cte_rankCustomers AS ctr
+ON ctr.customerid = c.customerid
+
+LEFT JOIN cte_segments AS ctg
+ON ctg.customerid = c.customerid;
 
 
 
 
+-- generate a sequence of numbers from 1 to 20
+-- anchor query: initial step
+WITH Series AS (
+	SELECT 
+		1 AS Mynumber
+	UNION ALL 
+    -- the loop logic
+    SELECT 
+		Mynumber + 1
+    FROM Series
+    WHERE Mynumber < 20
+)
+-- main query
+SELECT *
+FROM Series;
 
 
+-- anchor query
+WITH cte_emp_hie AS 
+(
+SELECT 	
+	firstname,
+    lastname,
+    managerid,
+    1 AS Level
+FROM employees
+WHERE managerid = NULL
+
+UNION ALL
+
+SELECT 
+	e.firstname,
+    e.lastname,
+    e.managerid,
+    2 AS Level
+FROM employees as e
+
+INNER JOIN cte_emp_hie AS ceh
+ON e.managerid = ceh.employeeid
+
+)
+SELECT *
+FROM cte_emp_hie;
 
 
 
